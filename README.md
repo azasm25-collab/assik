@@ -19,3 +19,11 @@ For example, qword_value = 0x1122334455667788 is stored in memory in the followi
 8 fills the remaining upper bits with zeros
 9 mov copies data with the same siza, movzx copies value into a large register and fils with zeros
 10 rip stores the address of the next instruction to execute, general temporarily store the data, addresses and the calculation 
+| Operation | Expected result | Actual result |
+|---|---:|---:|
+| Addition (125 + 8) | 133 | 133 |
+| Subtraction (125 - 8) | 117 | 117 |
+| Multiplication (125 × 8) | 1000 | 1000 |
+| Division (125 / 8) | 15 | 15 |
+| Remainder (125 % 8) | 5 | 5 |
+| Signed addition (-37 + 8) | -29 | -29 |
