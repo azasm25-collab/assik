@@ -1,7 +1,12 @@
-## A. Project Overview
+## Project Overview
 The main goal of this project was to take a look how we work with cpu memory
 In part A I declared seven variables and defined one constant
-In B part I transferred data from ram to cpu registers and back
+In B part i use sams with nasm assembler in x64
+.data store variables.
+.bss memory reservation
+.text contains executable instructions.
+global main make main visible 
+main markthe begining of the function
 In part C I invate a basic arithmetic operations
 In part D I verified the result using the gdb debugger
 In part E:
@@ -27,7 +32,11 @@ For example, qword_value = 0x1122334455667788 is stored in memory in the followi
 7 cpu is a small, fast storage location inside the processor, while a memory location stores data in ram and using an address
 8 fills the remaining upper bits with zeros
 9 mov copies data with the same siza, movzx copies value into a large register and fils with zeros
-10 rip stores the address of the next instruction to execute, general temporarily store the data, addresses and the calculation 
+10 rip stores the address of the next instruction to execute, general temporarily store the data, addresses and the calculation
+add performs addition.
+sub performs subtraction.
+imul performs signed integer multiplication.
+div performs unsigned integer division, storing the quotient in rax and the remainder in rdx for 64-bit operands.
 | Operation | Expected result | Actual result |
 |---|---:|---:|
 | Addition (125 + 8) | 133 | 133 |
