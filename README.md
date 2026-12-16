@@ -4,3 +4,18 @@ In part A I declared seven variables and defined one constant
 In B part I transferred data from ram to cpu registers and back
 In part C I invate a basic arithmetic operations
 In part D I verified the result using the gdb debugger
+1 the main difference is their base and the set of digits
+2 42 in decimal = 0b00101010 in binary = 0x2A in hexadecimal.
+3 - Byte — 8 bits
+- Word — 16 bits
+- Doubleword — 32 bits
+- Quadword — 64 bits
+4 singned can represend any, while unsingned can only represent zero and a positive value
+5 To represent a negative integer using two's complement, we invert all bits of its positive representation and then add 1.
+6 x86-64 uses little-endian byte ordering for backward compatibility with earlier x86 processors. It also allows access to the least significant bytes of a number using the same memory address.
+For example, qword_value = 0x1122334455667788 is stored in memory in the following order:
+88 77 66 55 44 33 22 11
+7 cpu is a small, fast storage location inside the processor, while a memory location stores data in ram and using an address
+8 fills the remaining upper bits with zeros
+9 mov copies data with the same siza, movzx copies value into a large register and fils with zeros
+10 rip stores the address of the next instruction to execute, general temporarily store the data, addresses and the calculation 
