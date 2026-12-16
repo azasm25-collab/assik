@@ -24,12 +24,12 @@ it was fun, but i prefer Python but using assembly it was a new somethink new in
 - Word — 16 bits
 - Doubleword — 32 bits
 - Quadword — 64 bits
-4 singned can represend any, while unsingned can only represent zero and a positive value
+4 Signed integers can represent negative numbers, positive numbers and zero, while unsigned integers can only represent zero and positive numbers.
 5 To represent a negative integer using two's complement, we invert all bits of its positive representation and then add 1.
 6 x86-64 uses little-endian byte ordering for backward compatibility with earlier x86 processors. It also allows access to the least significant bytes of a number using the same memory address.
 For example, qword_value = 0x1122334455667788 is stored in memory in the following order:
 88 77 66 55 44 33 22 11
-7 cpu is a small, fast storage location inside the processor, while a memory location stores data in ram and using an address
+7 cpu register is a small, fast storage location inside the processor, while a memory location stores data in ram and is accessed using an address.
 8 fills the remaining upper bits with zeros
 9 mov copies data with the same siza, movzx copies value into a large register and fils with zeros
 10 rip stores the address of the next instruction to execute, general temporarily store the data, addresses and the calculation
