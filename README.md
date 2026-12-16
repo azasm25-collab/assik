@@ -4,6 +4,15 @@ In part A I declared seven variables and defined one constant
 In B part I transferred data from ram to cpu registers and back
 In part C I invate a basic arithmetic operations
 In part D I verified the result using the gdb debugger
+In part E:
+1. Install SASM using the installer.
+2. Open Settings and select NASM as the assembler.
+3. Set the architecture to x64.
+4. Open `assik.asm` using Ctrl + O.
+5. Build and run the program using the green Run button.
+6. Use the GDB debugger to inspect registers and memory values.
+Part F 
+it was fun, but i prefer Python but using assembly it was a new somethink new in a last two mounth  
 1 the main difference is their base and the set of digits
 2 42 in decimal = 0b00101010 in binary = 0x2A in hexadecimal.
 3 - Byte — 8 bits
