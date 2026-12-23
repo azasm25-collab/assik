@@ -5,12 +5,18 @@ section .data
     byte_data db 0x3A
     word_data dw 0x1234
     numbers dq 10, 20, 30, 40, 50
+    bit_a db 0x3C
+    bit_b db 0x0F
 section .bss
     indirect_result resq 1
     indexed_result resq 1
     second_element resq 1
     third_element  resq 1
     fifth_element  resq 1
+    and_result resb 1
+    or_result  resb 1
+    xor_result resb 1
+    not_result resb 1
 section .text
 global main
 main:
@@ -54,5 +60,19 @@ cf_sf_done:
     add al, 1
 
 of_done:
+    mov al, [bit_a]
+    and al, [bit_b]
+    mov [and_result], al
+    mov al, [bit_a]
+    or al, [bit_b]
+    mov [or_result], al
+    mov al, [bit_a]
+    xor al, [bit_b]
+    mov [xor_result], al
+    mov al, [bit_a]
+    not al
+    mov [not_result], al
+
+bitwise_done:
     xor eax, eax
     ret
