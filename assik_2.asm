@@ -44,5 +44,15 @@ direct_done:
     mov rax, [rbx + rcx*8 + 16]
     mov [fifth_element], rax
 addressing_done:
+    mov rax, 25
+    sub rax, 25
+zf_done:
+    mov ax, 3
+    sub ax, 5
+cf_sf_done:
+    mov al, 127
+    add al, 1
+
+of_done:
     xor eax, eax
     ret
