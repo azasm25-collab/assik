@@ -2,86 +2,128 @@
 
 ## 1. Project Overview
 
-This project demonstrates fundamental x86-64 assembly
-language concepts using NASM and SASM.
+This project demonstrates fundamental x86-64 assembly language concepts using NASM.
 
-The program covers register organization, addressing modes,
-processor flags, and bitwise operations. The results were
-verified using the SASM debugger.
+The main purpose of the program is to explore processor registers, memory addressing modes, processor flags, and bitwise operations.
+
+All implemented operations were verified using the SASM debugger and GDB commands.
 
 ## 2. Register Organization
 
-General-purpose registers are used to store data, perform
-calculations, and access memory.
+### General-Purpose Registers
 
-### Register Sizes
+General-purpose registers are used to store data, perform arithmetic operations, and access memory.
 
-| Register | Size |
-|---|---|
-| RAX | 64 bits |
-| EAX | 32 bits |
-| AX | 16 bits |
-| AH | 8 bits |
-| AL | 8 bits |
+| 64-bit | 32-bit | 16-bit | High 8-bit | Low 8-bit |
+|---|---|---|---|---|
+| RAX | EAX | AX | AH | AL |
+| RBX | EBX | BX | BH | BL |
+| RCX | ECX | CX | CH | CL |
+| RDX | EDX | DX | DH | DL |
 
-AL represents the lowest 8 bits of RAX.
-AH represents bits 8–15, while AX represents the lowest
-16 bits and EAX represents the lowest 32 bits.
+Smaller registers represent different parts of the same 64-bit register.
 
-Writing to AL or AX preserves the remaining bits.
-Writing to EAX automatically clears the upper 32 bits
-of RAX, eliminating dependencies on their previous values.
+Writing to an 8-bit or 16-bit register preserves the remaining bits. However, writing to a 32-bit register automatically clears the upper 32 bits of the corresponding 64-bit register.
 
-The same relationships apply to RBX, RCX, and RDX
-and their smaller subregisters.
+This behavior simplifies processor operations by removing dependencies on the previous upper bits.
 
 ### Register Experiment Results
 
 | Instruction | RAX Value |
 |---|---|
-| mov rax, 0x123456789ABCDEF0 | 0x123456789ABCDEF0 |
-| mov al, 0x55 | 0x123456789ABCDE55 |
-| mov ax, 0x1122 | 0x123456789ABC1122 |
-| mov eax, 0xAABBCCDD | 0x00000000AABBCCDD |
+| `mov rax, 0x123456789ABCDEF0` | `0x123456789ABCDEF0` |
+| `mov al, 0x55` | `0x123456789ABCDE55` |
+| `mov ax, 0x1122` | `0x123456789ABC1122` |
+| `mov eax, 0xAABBCCDD` | `0x00000000AABBCCDD` |
 
 ### Special-Purpose Registers
 
-| Register | Purpose |
+| Register | Description |
 |---|---|
-| RIP | Address of the next instruction |
-| RSP | Stack pointer |
-| RBP | Base pointer, commonly used for stack frames |
+| RIP | Stores the address of the next instruction |
+| RSP | Points to the top of the stack |
+| RBP | Commonly used as a base pointer for stack frames |
 | RFLAGS | Stores processor status and control flags |
-| CS | Code segment |
-| DS | Data segment |
-| SS | Stack segment |
-| ES | Extra segment |
+| CS | Code Segment register |
+| DS | Data Segment register |
+| SS | Stack Segment register |
+| ES | Extra Segment register |
 
-RIP changes automatically as instructions are executed.
-During sequential execution, it advances by the size
-of the current machine instruction.
+Special-purpose registers help control program execution.
+
+RIP changes automatically during instruction execution. During sequential execution, it advances according to the size of each machine instruction.
+
+RSP tracks the top of the stack, while RBP can provide a stable reference point for accessing stack data.
+
+In 64-bit mode, the segmentation functions of CS, DS, SS, and ES are limited compared with older x86 modes.
 
 ## 3. Addressing Modes
 
-The program demonstrates the following addressing modes:
+Addressing modes determine how the processor accesses instruction operands.
 
-- Register addressing: copies data between registers.
-- Immediate addressing: uses a constant value.
-- Direct memory addressing: accesses memory using a label.
-- Register indirect addressing: uses an address stored
-  in a register.
-- Based-indexed addressing: combines a base address
-  with an index and scale.
-- Displacement addressing: adds a constant byte offset
-  to an address.
+### Register Addressing
 
-The effective address is calculated as:
+Copies a value from one register to another.
 
-Base + Index * Scale + Displacement
+```nasm
+mov rax, rbx
+```
 
-The array contains five 64-bit integers.
-Each element occupies 8 bytes, so the index must
-be multiplied by 8.
+### Immediate Addressing
+
+Loads a constant directly into a register.
+
+```nasm
+mov rcx, 100
+mov rdx, 0x1234
+```
+
+### Direct Memory Addressing
+
+Accesses a value in memory using its label.
+
+```nasm
+mov rax, [numbers]
+```
+
+### Register Indirect Addressing
+
+Uses a memory address stored inside a register.
+
+```nasm
+lea rbx, [numbers]
+mov rax, [rbx]
+```
+
+LEA loads the effective address, while MOV with square brackets retrieves the value stored at that address.
+
+### Based-Indexed Addressing
+
+Uses a base address, an index, and a scale.
+
+```nasm
+mov rcx, 2
+mov rax, [rbx + rcx*8]
+```
+
+### Displacement Addressing
+
+Adds a constant offset to a base address.
+
+```nasm
+mov rax, [rbx + 8]
+```
+
+The effective address can be calculated using:
+
+`Base + Index * Scale + Displacement`
+
+- Base: starting memory address.
+- Index: element position.
+- Scale: multiplier applied to the index.
+- Displacement: additional constant byte offset.
+
+Each element of the declared array occupies 8 bytes because the `dq` directive is used.
 
 ### Memory Access Results
 
@@ -96,35 +138,50 @@ be multiplied by 8.
 
 ## 4. Processor Flags
 
-The RFLAGS register contains flags that reflect
-the processor's state and arithmetic results.
+Processor flags provide information about arithmetic results and processor state.
 
-- ZF (Zero Flag): set when the result is zero.
-- CF (Carry Flag): indicates an unsigned carry or borrow.
-- SF (Sign Flag): reflects the most significant result bit.
-- OF (Overflow Flag): indicates signed arithmetic overflow.
+| Flag | Name | Description |
+|---|---|---|
+| ZF | Zero Flag | Set when the result is zero |
+| CF | Carry Flag | Indicates an unsigned carry or borrow |
+| SF | Sign Flag | Reflects the most significant bit |
+| OF | Overflow Flag | Indicates signed arithmetic overflow |
 
-### Experiment Results
+### Flag Experiment Results
 
 | Operation | Result | ZF | CF | SF | OF |
 |---|---|---|---|---|---|
 | 25 - 25 | 0 | 1 | 0 | 0 | 0 |
-| 3 - 5 | 0xFFFE | 0 | 1 | 1 | 0 |
-| 127 + 1 | 0x80 | 0 | 0 | 1 | 1 |
+| 3 - 5 (16-bit) | 0xFFFE | 0 | 1 | 1 | 0 |
+| 127 + 1 (8-bit) | 0x80 | 0 | 0 | 1 | 1 |
 
-CF detects unsigned carry or borrow, while OF detects
-when a signed result exceeds its representable range.
+The first operation sets ZF because its result is zero.
+
+The second operation sets CF because an unsigned borrow occurs, and SF because the most significant bit of the result is 1.
+
+The third operation sets OF because 128 cannot be represented as a positive signed 8-bit integer. SF is also set because the resulting most significant bit is 1.
+
+CF represents unsigned carry or borrow, while OF represents signed overflow.
 
 ## 5. Bitwise Operations
 
-Bitwise instructions operate on individual bits.
+Bitwise operations work with individual bits of integer values.
 
-- AND: returns 1 when both bits are 1.
-- OR: returns 1 when at least one bit is 1.
-- XOR: returns 1 when the bits are different.
-- NOT: inverts every bit.
+- AND returns 1 when both corresponding bits are 1.
+- OR returns 1 when at least one corresponding bit is 1.
+- XOR returns 1 when the corresponding bits are different.
+- NOT inverts every bit of the operand.
 
-### Experiment Results
+### Truth Table
+
+| A | B | AND | OR | XOR |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | 1 |
+| 1 | 0 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 0 |
+
+### Hexadecimal Results
 
 | Operation | Operand A | Operand B | Result |
 |---|---|---|---|
@@ -144,9 +201,11 @@ Bitwise instructions operate on individual bits.
 
 The NOT instruction does not modify processor flags.
 
+Bitwise operations can be used for bit masking, setting and clearing individual bits, and manipulating binary data.
+
 ## 6. Compilation and Execution
 
-### Environment
+### Development Environment
 
 - Windows
 - SASM IDE
@@ -156,23 +215,36 @@ The NOT instruction does not modify processor flags.
 
 ### Instructions
 
-1. Open src/register_analyzer.asm in SASM.
-2. Select NASM and x64 in the settings.
-3. Build the program.
-4. Run the program.
-5. Use the debugger and breakpoints to inspect
-   registers, memory, and processor flags.
+1. Open `src/register_analyzer.asm` in SASM.
+2. Select NASM as the assembler.
+3. Select the x64 architecture.
+4. Build the program.
+5. Run the program or start debugging.
+6. Use breakpoints to inspect registers and memory.
 
-## 7. Reflection
+### Debugging Commands
 
-During this assignment, I learned how different
-register sizes are related and how modifying smaller
-registers affects larger ones. I also learned how
-addressing modes provide access to array elements
-by calculating memory addresses.
+| Command | Purpose |
+|---|---|
+| `info registers` | Displays register values |
+| `si` | Executes one machine instruction |
+| `continue` | Continues program execution |
+| `break` | Creates a breakpoint |
+| `disable` | Disables existing breakpoints |
+| `x/i $rip` | Displays the next instruction |
+| `x/gd` | Examines an 8-byte decimal value |
+| `x/xb` | Examines a byte in hexadecimal format |
 
-I gained a better understanding of processor flags,
-signed overflow, unsigned carry, and bitwise operations.
-One challenge was managing breakpoints in the debugger.
-I resolved this by using labels and disabling
-unnecessary breakpoints.
+## 7. Program Verification
+
+The register, memory addressing, processor flag, and bitwise operation experiments were verified using the SASM debugger.
+
+The observed results matched the expected results.
+
+Debugger screenshots are available in the [src directory](./src/).
+
+## 8. Reflection
+
+During this assignment, I learned how different register sizes are connected and how writing to smaller registers affects larger registers. I also improved my understanding of memory addresses and how array elements can be accessed using an index and byte offset.
+
+I learned how processor flags represent arithmetic results and the difference between signed overflow and unsigned carry. Bitwise operations helped me understand how individual bits can be manipulated. One challenge was managing breakpoints during debugging, which I resolved by disabling unnecessary breakpoints and using labels.
