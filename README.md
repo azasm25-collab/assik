@@ -1,47 +1,178 @@
-## Project Overview
-The main goal of this project was to take a look how we work with cpu memory
-In part A I declared seven variables and defined one constant
-In B part i use sams with nasm assembler in x64
-.data store variables.
-.bss memory reservation
-.text contains executable instructions.
-global main make main visible 
-main markthe begining of the function
-In part C I invate a basic arithmetic operations
-In part D I verified the result using the gdb debugger
-In part E:
-1. Install SASM using the installer.
-2. Open Settings and select NASM as the assembler.
-3. Set the architecture to x64.
-4. Open `assik.asm` using Ctrl + O.
-5. Build and run the program using the green Run button.
-6. Use the GDB debugger to inspect registers and memory values.
-Part F 
-it was fun, but i prefer Python but using assembly it was a new somethink new in a last two mounth  
-1 the main difference is their base and the set of digits
-2 42 in decimal = 0b00101010 in binary = 0x2A in hexadecimal.
-3 - Byte — 8 bits
-- Word — 16 bits
-- Doubleword — 32 bits
-- Quadword — 64 bits
-4 Signed integers can represent negative numbers, positive numbers and zero, while unsigned integers can only represent zero and positive numbers.
-5 To represent a negative integer using two's complement, we invert all bits of its positive representation and then add 1.
-6 x86-64 uses little-endian byte ordering for backward compatibility with earlier x86 processors. It also allows access to the least significant bytes of a number using the same memory address.
-For example, qword_value = 0x1122334455667788 is stored in memory in the following order:
-88 77 66 55 44 33 22 11
-7 cpu register is a small, fast storage location inside the processor, while a memory location stores data in ram and is accessed using an address.
-8 fills the remaining upper bits with zeros
-9 mov copies data with the same siza, movzx copies value into a large register and fils with zeros
-10 rip stores the address of the next instruction to execute, general temporarily store the data, addresses and the calculation
-add performs addition.
-sub performs subtraction.
-imul performs signed integer multiplication.
-div performs unsigned integer division, storing the quotient in rax and the remainder in rdx for 64-bit operands.
-| Operation | Expected result | Actual result |
-|---|---:|---:|
-| Addition (125 + 8) | 133 | 133 |
-| Subtraction (125 - 8) | 117 | 117 |
-| Multiplication (125 × 8) | 1000 | 1000 |
-| Division (125 / 8) | 15 | 15 |
-| Remainder (125 % 8) | 5 | 5 |
-| Signed addition (-37 + 8) | -29 | -29 |
+# Assignment 2 — Register Analyzer
+
+## 1. Project Overview
+
+This project demonstrates fundamental x86-64 assembly
+language concepts using NASM and SASM.
+
+The program covers register organization, addressing modes,
+processor flags, and bitwise operations. The results were
+verified using the SASM debugger.
+
+## 2. Register Organization
+
+General-purpose registers are used to store data, perform
+calculations, and access memory.
+
+### Register Sizes
+
+| Register | Size |
+|---|---|
+| RAX | 64 bits |
+| EAX | 32 bits |
+| AX | 16 bits |
+| AH | 8 bits |
+| AL | 8 bits |
+
+AL represents the lowest 8 bits of RAX.
+AH represents bits 8–15, while AX represents the lowest
+16 bits and EAX represents the lowest 32 bits.
+
+Writing to AL or AX preserves the remaining bits.
+Writing to EAX automatically clears the upper 32 bits
+of RAX, eliminating dependencies on their previous values.
+
+The same relationships apply to RBX, RCX, and RDX
+and their smaller subregisters.
+
+### Register Experiment Results
+
+| Instruction | RAX Value |
+|---|---|
+| mov rax, 0x123456789ABCDEF0 | 0x123456789ABCDEF0 |
+| mov al, 0x55 | 0x123456789ABCDE55 |
+| mov ax, 0x1122 | 0x123456789ABC1122 |
+| mov eax, 0xAABBCCDD | 0x00000000AABBCCDD |
+
+### Special-Purpose Registers
+
+| Register | Purpose |
+|---|---|
+| RIP | Address of the next instruction |
+| RSP | Stack pointer |
+| RBP | Base pointer, commonly used for stack frames |
+| RFLAGS | Stores processor status and control flags |
+| CS | Code segment |
+| DS | Data segment |
+| SS | Stack segment |
+| ES | Extra segment |
+
+RIP changes automatically as instructions are executed.
+During sequential execution, it advances by the size
+of the current machine instruction.
+
+## 3. Addressing Modes
+
+The program demonstrates the following addressing modes:
+
+- Register addressing: copies data between registers.
+- Immediate addressing: uses a constant value.
+- Direct memory addressing: accesses memory using a label.
+- Register indirect addressing: uses an address stored
+  in a register.
+- Based-indexed addressing: combines a base address
+  with an index and scale.
+- Displacement addressing: adds a constant byte offset
+  to an address.
+
+The effective address is calculated as:
+
+Base + Index * Scale + Displacement
+
+The array contains five 64-bit integers.
+Each element occupies 8 bytes, so the index must
+be multiplied by 8.
+
+### Memory Access Results
+
+| Operation | Result |
+|---|---|
+| Direct memory access | 10 |
+| Register indirect access | 10 |
+| Based-indexed access | 30 |
+| Second element | 20 |
+| Third element | 30 |
+| Fifth element | 50 |
+
+## 4. Processor Flags
+
+The RFLAGS register contains flags that reflect
+the processor's state and arithmetic results.
+
+- ZF (Zero Flag): set when the result is zero.
+- CF (Carry Flag): indicates an unsigned carry or borrow.
+- SF (Sign Flag): reflects the most significant result bit.
+- OF (Overflow Flag): indicates signed arithmetic overflow.
+
+### Experiment Results
+
+| Operation | Result | ZF | CF | SF | OF |
+|---|---|---|---|---|---|
+| 25 - 25 | 0 | 1 | 0 | 0 | 0 |
+| 3 - 5 | 0xFFFE | 0 | 1 | 1 | 0 |
+| 127 + 1 | 0x80 | 0 | 0 | 1 | 1 |
+
+CF detects unsigned carry or borrow, while OF detects
+when a signed result exceeds its representable range.
+
+## 5. Bitwise Operations
+
+Bitwise instructions operate on individual bits.
+
+- AND: returns 1 when both bits are 1.
+- OR: returns 1 when at least one bit is 1.
+- XOR: returns 1 when the bits are different.
+- NOT: inverts every bit.
+
+### Experiment Results
+
+| Operation | Operand A | Operand B | Result |
+|---|---|---|---|
+| AND | 0x3C | 0x0F | 0x0C |
+| OR | 0x3C | 0x0F | 0x3F |
+| XOR | 0x3C | 0x0F | 0x33 |
+| NOT | 0x3C | — | 0xC3 |
+
+### Binary Representation
+
+| Operation | Operand A | Operand B | Result |
+|---|---|---|---|
+| AND | 00111100 | 00001111 | 00001100 |
+| OR | 00111100 | 00001111 | 00111111 |
+| XOR | 00111100 | 00001111 | 00110011 |
+| NOT | 00111100 | — | 11000011 |
+
+The NOT instruction does not modify processor flags.
+
+## 6. Compilation and Execution
+
+### Environment
+
+- Windows
+- SASM IDE
+- NASM assembler
+- x86-64 architecture
+- GDB debugger
+
+### Instructions
+
+1. Open src/register_analyzer.asm in SASM.
+2. Select NASM and x64 in the settings.
+3. Build the program.
+4. Run the program.
+5. Use the debugger and breakpoints to inspect
+   registers, memory, and processor flags.
+
+## 7. Reflection
+
+During this assignment, I learned how different
+register sizes are related and how modifying smaller
+registers affects larger ones. I also learned how
+addressing modes provide access to array elements
+by calculating memory addresses.
+
+I gained a better understanding of processor flags,
+signed overflow, unsigned carry, and bitwise operations.
+One challenge was managing breakpoints in the debugger.
+I resolved this by using labels and disabling
+unnecessary breakpoints.
